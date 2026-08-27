@@ -1,0 +1,3 @@
+__pycache__/
+*.pyc
+congress-tracker/data/trades_latest.json

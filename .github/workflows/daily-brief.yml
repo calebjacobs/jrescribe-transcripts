@@ -1,0 +1,47 @@
+name: Daily congress copy-trade brief
+
+on:
+  schedule:
+    # 13:15 UTC = 9:15am ET during daylight saving — brief is ready before the open.
+    - cron: "15 13 * * 1-5"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-brief
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: congress-tracker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate today's brief and leaderboard
+        run: python -m congress_tracker daily
+
+      - name: Commit and push
+        working-directory: .
+        run: |
+          git config user.name "congress-tracker-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add congress-tracker/briefs congress-tracker/LEADERBOARD.md congress-tracker/data
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Daily brief $(date -u +%F)"
+            git push
+          fi

@@ -1,0 +1,10 @@
+{
+  "bankroll": 5000,
+  "per_trade_pct": 0.05,
+  "per_trade_max": 500,
+  "lookback_days": 540,
+  "min_trades": 6,
+  "top_n": 15,
+  "fresh_days": 5,
+  "benchmark": "SPY"
+}
