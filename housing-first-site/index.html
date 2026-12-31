@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counted as housed</title>
+<meta name="claude:search" content="A brick apartment building with 301 lit windows, one per person in a city housing program's success count. Visitors press a buzzer, 38 windows go dark, then they say which X account sent them, follow the author and open the file on Housing First and mortality. Brick red with an intercom panel. Also: follow gate, referral landing page, paper launch page.">
+<meta name="description" content="A city counted 38 dead people as housed and paid investors on the count. Press the buzzer.">
+<meta property="og:title" content="This city counted 38 dead people as housed">
+<meta property="og:description" content="301 windows, one for each person in the success count. Press the buzzer.">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--brick:#9a2f1d;--deep:#7c2314;--ink:#17110f;--lit:#ffe7a3;--stone:#eadfd3;--plate:#dcdfde;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color-scheme:light;background:var(--brick);color:var(--white);font:17px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.slab{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,60px)}h2{font-size:clamp(28px,3.8vw,44px)}
+h3{font-size:19px;line-height:1.3;margin:0 0 6px}p{margin:0 0 12px;max-width:66ch}
+a{color:inherit}
+.band{padding:clamp(20px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.wall{background-color:var(--brick);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M0 .5h64M0 16.5h64M16.5 0v16M48.5 16v16' stroke='%237c2314' stroke-opacity='.55' fill='none'/%3E%3C/svg%3E")}
+.hero{display:grid;grid-template:"h f" auto "p f" 1fr / minmax(0,1fr) minmax(0,1.05fr);gap:22px clamp(24px,4vw,60px)}
+.head{grid-area:h}.head p{font-size:18px;margin:14px 0 0}
+.front{grid-area:f;align-self:center}.front svg{display:block;width:100%;height:auto}
+.front p{font-size:14px;margin:8px 0 0}
+.w .glass{fill:var(--lit);transition:fill .25s}.w .bit{fill:#c98d4a;transition:opacity .25s}
+.w.off .glass{fill:#17110f}.w.off .bit{opacity:0}
+.plate{grid-area:p;align-self:start;background:linear-gradient(#e9ebea,#cfd3d2);color:var(--ink);border-radius:10px;padding:20px clamp(16px,2.4vw,28px) 22px;box-shadow:0 0 0 2px #8f9493,8px 10px 0 var(--deep)}
+.grille{height:26px;margin-bottom:16px;background:radial-gradient(circle,#4a4f4e 2.2px,transparent 2.8px) 0 0/13px 13px}
+.plate h2{font-size:clamp(23px,2.6vw,31px);margin-bottom:8px}
+.steps{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:16px 0 0;padding:12px 0 0;border-top:1px solid #8f9493;font-size:14px}
+.steps li{color:#454a49}.steps li[aria-current]{color:var(--ink);font-weight:700}.steps li.done{text-decoration:line-through}
+button,.btn{font:700 17px/1.2 "Public Sans",system-ui,sans-serif;min-height:52px;padding:13px 20px;border:2px solid var(--ink);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:12px;text-align:center}
+button:hover,.btn:hover{background:#3a2c27}
+.buzz{width:100%;font-size:20px;min-height:68px}.buzz i{width:30px;height:30px;border-radius:50%;background:#e5432b;box-shadow:inset 0 0 0 4px #fff}
+.line{background:transparent;color:var(--ink)}.line:hover{background:#0001}
+.text{background:none;border:0;color:inherit;text-decoration:underline;padding:10px 0;min-height:44px;font-weight:600;font-size:16px}.text:hover{background:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{font:600 18px "Public Sans",system-ui,sans-serif;min-height:52px;width:100%;flex:1 1 220px;padding:10px 14px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+.err{color:#8c1405;font-weight:700;margin:8px 0 0}.small{font-size:14px}
+:focus-visible{outline:3px solid #1c4fd6;outline-offset:3px}
+.wall>:focus-visible,.dark :focus-visible{outline-color:#fff}
+.file{background:#fff;color:var(--ink)}
+.cut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 40px;margin:26px 0 0}
+.cut>div{border-top:3px solid var(--ink);padding-top:12px}.cut .slab{font-size:clamp(34px,4.6vw,56px);color:var(--brick);margin-bottom:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px clamp(28px,5vw,72px)}
+.trial{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 16px;align-items:center;padding:11px 0;border-top:1px solid #cfc6bf}
+.trial b{line-height:1.25}.trial small{display:block;font-weight:400;font-size:14px;color:#574b45}
+.bar{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:2px 0}.bar i{height:17px;background:var(--brick);border-radius:0 3px 3px 0}.bar+.bar{font-weight:400}.bar+.bar i{background:#a59c96}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;margin:0 0 10px}.key i{display:inline-block;width:14px;height:14px;background:var(--brick);margin-right:7px;vertical-align:-2px}.key span+span i{background:#a59c96}
+.limits{padding-left:20px;margin:0}.limits li{margin-bottom:10px}
+.dark{background:var(--ink);color:#fff}.dark .btn,.dark button{background:#fff;color:var(--ink);border-color:#fff}.dark .btn:hover,.dark button:hover{background:var(--lit)}
+.dark .line{background:transparent;color:#fff}.dark .line:hover{background:#fff2;color:#fff}
+.post{font-size:19px;border:2px solid #fff;border-radius:10px;padding:16px 18px;margin:16px 0;white-space:pre-line;overflow-wrap:anywhere}
+footer{font-size:14px;background:var(--deep)}footer p{max-width:110ch;margin:0 0 8px}
+@media(max-width:760px){.hero{grid-template:"h" "f" "p" / minmax(0,1fr);gap:16px}.two,.cut{grid-template-columns:minmax(0,1fr)}.trial{grid-template-columns:minmax(0,1fr)}.head p{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="band wall"><div class="in hero">
+ <div class="head">
+  <h1>This city counted 38 dead people as housed.</h1>
+  <p>Then it paid investors on the count. Each window is one of the 301 people the program credited as stably housed.</p>
+ </div>
+ <div class="front">
+  <svg id="front" viewBox="0 0 640 636" role="img" aria-label="Brick apartment building with 301 lit windows. 38 go dark when the buzzer is pressed."></svg>
+  <p>One window per person. Which windows go dark is random.</p>
+ </div>
+ <div class="plate">
+  <div class="grille" aria-hidden="true"></div>
+
+  <div id="s0">
+   <h2 id="h0" tabindex="-1">Go on. See who answers.</h2>
+   <p>Press the buzzer and watch the building.</p>
+   <button class="buzz" id="buzz" type="button"><i aria-hidden="true"></i><span id="buzzt">Press the buzzer</span></button>
+  </div>
+
+  <form id="s1" hidden novalidate>
+   <h2 id="h1" tabindex="-1">38 people did not answer.</h2>
+   <p>They had died, and the contract still counted them as housed. The file names the city, the rule and the payout. First, who sent you?</p>
+   <label for="who">X account or post you came from</label>
+   <div class="row"><input id="who" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@account or x.com link" aria-describedby="err why"><button type="submit">Buzz me in</button></div>
+   <p class="err" id="err" role="alert" hidden></p>
+   <p class="small" id="why" style="margin:10px 0 0">Used to credit them in the post you can share at the end. It stays in your browser.</p>
+   <button class="text" id="nobody" type="button">Nobody sent me</button>
+  </form>
+
+  <div id="s2" hidden>
+   <h2 id="h2" tabindex="-1">Follow the author. Then the door opens.</h2>
+   <p id="ftext">Caleb Jacobs wrote the paper behind this page.</p>
+   <div class="row"><a class="btn" id="follow" target="_blank" rel="noopener"></a><button class="line" id="open" type="button">I’m following. Open the file</button></div>
+   <p class="err" id="unset" hidden>The follow button has no account yet. Set “handle” in CONFIG, near the bottom of this file.</p>
+   <p id="also" style="margin:12px 0 0" hidden>You can also <a id="alsol" target="_blank" rel="noopener"></a>, who sent you.</p>
+   <button class="text" id="back" type="button">Change who sent me</button>
+  </div>
+
+  <div id="s3" hidden>
+   <h2 id="h3" tabindex="-1">You’re in.</h2>
+   <p>The city was Denver. The file is below.</p>
+   <div class="row"><a class="btn" href="#file">Read the file</a><button class="line" id="again" type="button">Start over</button></div>
+  </div>
+
+  <ol class="steps" id="steps"><li>Press the buzzer</li><li>Say who sent you</li><li>Follow the author</li><li>Open the file</li></ol>
+ </div>
+</div></section>
+
+<div id="file" hidden>
+<section class="band file"><div class="in">
+ <h2>Denver’s contract counted a death as a “planned exit.”</h2>
+ <p style="margin-top:14px;font-size:18px">Private investors funded Denver’s supportive housing program, and the city repaid them when it hit its targets. Deaths were classed as “planned exits so provider performance would not be penalized.” A person counted as stably housed after 365 days in housing, “or if they had a planned exit from housing at any point.”</p>
+ <div class="cut">
+  <div><div class="slab">38 of 301</div><p>people who met the housing-stability payment rule had died. Deaths were 38 of the program’s 44 planned exits.</p></div>
+  <div><div class="slab">$4.53M</div><p>paid to investors for housing stability, based on the housing days of everyone who met the rule, including those who died.</p></div>
+  <div><div class="slab">$1.04M</div><p>return to investors. The city will repay $9,638,911 in total.</p></div>
+ </div>
+ <p class="small" style="margin-top:14px">Source: Gillespie et al. 2021, cited in Jacobs 2026.</p>
+</div></section>
+
+<section class="band file" style="padding-top:0"><div class="in two">
+ <div>
+  <h2>Five trials. More deaths in every one.</h2>
+  <p style="margin-top:14px">Five randomized trials gave Housing First to acute, high-need homeless adults and reported deaths by group. Pooled, 142 of 1,585 people assigned to Housing First died (9.0%), against 103 of 1,620 assigned to usual services (6.4%). That is a 41% higher risk of death (95% CI 11% to 80%, p&nbsp;=&nbsp;.005).</p>
+  <div class="key"><span><i></i>Died, Housing First</span><span><i></i>Died, usual services</span></div>
+  <div id="trials"></div>
+  <p class="small" style="margin-top:10px">Denver’s counts are estimated from its published 10% and 7%. Canada is the high-needs, scattered-site group only.</p>
+ </div>
+ <div>
+  <h2>What this does not prove</h2>
+  <ul class="limits" style="margin-top:14px">
+   <li>It is about acute, high-need adults. It does not say Housing First raises deaths for every homeless person.</li>
+   <li>Each trial is small. Only France is significant alone (p&nbsp;=&nbsp;.042), and its own investigators’ survival analysis gave p&nbsp;=&nbsp;.054 to .058.</li>
+   <li>A 2025 Canadian study with all need levels and longer follow-up found no increase (rate ratio about 0.93). Using it in place of the Canadian high-needs group lowers the pooled result to 13% higher, which is not significant (p&nbsp;=&nbsp;.189).</li>
+   <li>The likely reason is a hypothesis: a crisis behind a closed door may go unseen. In France, eight people in the Housing First group died of overdoses and none in the other group did.</li>
+  </ul>
+  <p style="margin-top:20px"><a class="btn" id="paper" target="_blank" rel="noopener">See the full evidence</a></p>
+ </div>
+</div></section>
+
+<section class="band dark"><div class="in">
+ <h2>Now you’re the one who sent someone.</h2>
+ <div class="post" id="post"></div>
+ <div class="row"><a class="btn" id="share" target="_blank" rel="noopener">Post it on X</a><button class="line" id="copy" type="button">Copy the post</button></div>
+</div></section>
+</div>
+</main>
+<footer class="band"><div class="in">
+ <p>Based on Caleb Jacobs, “Housing First and Excess Mortality among Acute, High-Need Homeless Adults,” September 2026.</p>
+ <p>This page cannot see whether you followed anyone and sends nothing you type to a server. It is not affiliated with X or the City and County of Denver.</p>
+</div></footer>
+
+<script>
+{
+/* ------------ CONFIG: the only part you need to edit ------------ */
+const CONFIG={
+ handle:'',   // the X account people should follow, without the @
+ site:'https://claude.ai/artifact/3mtBf1RchF4PWWmT6vaDM3',     // this page's public link, added to the shared post
+ paper:'https://claude.ai/artifact/H4fcuwT9ySnNvn1813LL3q'
+};
+/* ---------------------------------------------------------------- */
+const $=i=>document.getElementById(i),KEY='counted-as-housed';
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const intent=h=>'https://x.com/intent/follow?screen_name='+encodeURIComponent(h);
+
+/* The building: 20 x 15 windows plus one in the gable makes 301. */
+let seed=38;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const win=(x,y)=>{const r=rnd();let bit='';
+ if(r<.3)bit=`<rect class="bit" x="${x}" y="${y}" width="18" height="${(4+rnd()*9).toFixed(1)}"/>`;
+ else if(r<.5)bit=`<path class="bit" d="M${x} ${y}h6q0 12-6 20zM${x+18} ${y}h-6q0 12 6 20z"/>`;
+ else if(r<.62)bit=`<path class="bit" d="M${x+5} ${y+23}v-6a4 4 0 0 1 8 0v6zM${x+9} ${y+6.5}a3.2 3.2 0 1 1-.01 0z"/>`;
+ return `<g class="w"><rect x="${x-2}" y="${y-2}" width="22" height="27" fill="#5e1a0e"/><rect class="glass" x="${x}" y="${y}" width="18" height="23"/>${bit}<path d="M${x+9} ${y}v23M${x} ${y+11.5}h18" stroke="#5e1a0e" stroke-width="1.4"/><rect x="${x-4}" y="${y+25}" width="26" height="3.5" fill="#eadfd3"/></g>`};
+let art='<path d="M250 70L320 14l70 56z" fill="#8a2817" stroke="#eadfd3" stroke-width="6" stroke-linejoin="round"/>'+win(311,40)
+ +'<rect x="0" y="68" width="640" height="14" fill="#eadfd3"/><rect x="10" y="82" width="620" height="7" fill="#5e1a0e"/>';
+for(let r=0;r<15;r++)for(let c=0;c<20;c++)art+=win(16+c*31,102+r*35.4);
+$('front').innerHTML=art+'<rect x="0" y="630" width="640" height="6" fill="#eadfd3"/>';
+const panes=[...document.querySelectorAll('.w')],dark=[...panes];
+for(let i=dark.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[dark[i],dark[j]]=[dark[j],dark[i]]}
+dark.length=38;
+
+/* State: kept so that coming back from X lands on the same step. */
+let st={step:0,who:'',draft:''};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+
+/* Accepts @name, name, or any x.com / twitter.com profile or post link. */
+const RESERVED=['i','home','search','explore','intent','share','hashtag','settings','notifications','messages','compose','login'];
+function parse(raw){
+ let s=raw.trim();if(!s)return{err:'Type an @account or paste a link to the post.'};
+ const m=s.match(/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/([^\/?#]*)/i);
+ if(m){s=m[1];if(!s||RESERVED.includes(s.toLowerCase()))return{err:'That link does not show the account name. Type the @account instead.'}}
+ else if(/[\/.:]/.test(s))return{err:'That is not an X link. Use an @account or an x.com link.'};
+ s=s.replace(/^@/,'');
+ return/^[A-Za-z0-9_]{1,15}$/.test(s)?{who:s}:{err:'X account names use up to 15 letters, numbers or underscores.'}}
+
+const postText=()=>'This city counted 38 dead people as housed, and paid investors on the count.\n\nFive randomized trials of Housing First in high-need adults. More deaths in every one.'+(st.who?'\n\nh/t @'+st.who:'');
+function show(focus){
+ [0,1,2,3].forEach(i=>$('s'+i).hidden=i!==st.step);
+ [...$('steps').children].forEach((li,i)=>{li.className=i<st.step||st.step===3?'done':'';i===st.step&&st.step<3?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current')});
+ if(st.step>0)dark.forEach(p=>p.classList.add('off'));
+ $('also').hidden=!st.who||st.who.toLowerCase()===CONFIG.handle.toLowerCase();
+ $('alsol').textContent='follow @'+st.who;$('alsol').href=intent(st.who);
+ $('file').hidden=st.step<3;
+ $('post').textContent=postText()+(CONFIG.site?'\n'+CONFIG.site:'');
+ $('share').href='https://x.com/intent/tweet?text='+encodeURIComponent(postText())+(CONFIG.site?'&url='+encodeURIComponent(CONFIG.site):'');
+ save();if(focus)$('h'+st.step).focus({preventScroll:true})}
+const go=n=>{st.step=n;show(true)};
+
+let running=0;
+function buzz(){if(running||st.step)return;if(calm)return go(1);
+ let n=0;$('buzz').disabled=true;
+ running=setInterval(()=>{dark[n++].classList.add('off');$('buzzt').textContent=n+' not answering';
+  if(n===38){clearInterval(running);setTimeout(()=>{running=0;go(1)},900)}},65)}
+$('buzz').onclick=buzz;$('front').onclick=buzz;
+
+$('who').oninput=e=>{st.draft=e.target.value;$('err').hidden=true;$('who').removeAttribute('aria-invalid');save()};
+$('s1').onsubmit=e=>{e.preventDefault();const r=parse($('who').value);
+ if(r.err){$('err').textContent=r.err;$('err').hidden=false;$('who').setAttribute('aria-invalid','true');$('who').focus();return}
+ st.who=r.who;go(2)};
+$('nobody').onclick=()=>{st.who='';go(2)};
+$('back').onclick=()=>go(1);
+$('open').onclick=()=>{go(3);$('file').scrollIntoView({behavior:calm?'auto':'smooth'})};
+$('again').onclick=()=>{st={step:0,who:'',draft:''};$('who').value='';panes.forEach(p=>p.classList.remove('off'));$('buzz').disabled=false;$('buzzt').textContent='Press the buzzer';show(true)};
+$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('post').textContent);b.textContent='Copied'}catch{b.textContent='Copy blocked. Select the text above'}setTimeout(()=>b.textContent='Copy the post',2000)};
+
+if(CONFIG.handle){$('follow').textContent='Follow @'+CONFIG.handle;$('follow').href=intent(CONFIG.handle)}
+else{$('follow').hidden=true;$('unset').hidden=false}
+$('paper').href=CONFIG.paper;
+
+/* Deaths / assigned: Housing First, then usual services. */
+$('trials').innerHTML=[['France','24 months',23,353,11,350],['Canada','High-needs group, 24 months',21,469,11,481],['Denver','36 months, estimated',36,363,25,361],['Santa Clara','Follow-up varied',37,199,33,224],['Chicago','18 months',25,201,23,204]]
+ .map(([n,d,a,b,c,e])=>{const row=(x,y)=>{const p=x/y*100;return`<div class="bar"><i style="width:${(p/18.6*62).toFixed(1)}%"></i>${p.toFixed(1)}% (${x} of ${y})</div>`};return`<div class="trial"><b>${n}<small>${d}</small></b><div>${row(a,b)}${row(c,e)}</div></div>`}).join('');
+
+const start=d=>{const s=d&&d.st||load();if(s&&[0,1,2,3].includes(s.step))st={step:s.step,who:/^\w{1,15}$/.test(s.who)?s.who:'',draft:String(s.draft||'')};$('who').value=st.draft;show(false)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
