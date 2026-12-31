@@ -111,7 +111,7 @@ function start(canvas, opts) {
   // ---------- who is lit: one texel per grid cell ----------
   const GW = 24, GH = 23, gd = new Uint8Array(GW * GH * 4), gridTex = new T.DataTexture(gd, GW, GH);
   gridTex.minFilter = gridTex.magFilter = T.NearestFilter;
-  const lit = new Float32Array(301).fill(1), want = new Float32Array(301).fill(1), when = new Float32Array(301).fill(-1), flick = new Float32Array(301);
+  const lit = new Float32Array(301).fill(1), want = new Float32Array(301).fill(1), when = new Float32Array(301).fill(-1), fade = new Float32Array(301);
   cells.forEach((c, i) => {
     c.i = i; c.r = rnd(); c.gi = ((c.z + 11) * GW + (c.x + 11.5)) * 4;
     c.yaw = c.hero ? 0 : c.z > HERO.z && c.x === HERO.x - 1 ? 1 : c.z > HERO.z && c.x === HERO.x + 1 ? 3 : c.r < .16 ? 1 : c.r > .86 ? 3 : 0;
@@ -180,7 +180,7 @@ function start(canvas, opts) {
       .replace('#include <normal_fragment_maps>', `
       if(pt==1){vec2 u=vP.xz*3.1+vCell.z*50.;float e0=.12,n0=fbm(u);vec3 dn=vec3(n0-fbm(u+vec2(e0,0.)),0.,n0-fbm(u+vec2(0.,e0)));normal=normalize(normal+(viewMatrix*vec4(dn*1.5,0.)).xyz);}`)
       .replace('#include <opaque_fragment>', `
-      if(pt==1){vec3 g3=floor(vP*78.),gf=fract(vP*78.)-.5;float tw=pow(h21(g3.xz+g3.y*17.3),90.)*(1.-smoothstep(.12,.5,length(gf)))*exp(-length(vViewPosition)*.12);outgoingLight+=vec3(.7,.8,1.)*tw*1.6;}
+      if(pt==1){vec3 g3=floor(vP*78.),gf=fract(vP*78.)-.5;float tw=pow(h21(g3.xz+g3.y*17.3),90.)*(1.-smoothstep(.12,.5,length(gf)))*exp(-length(vViewPosition)*.12)*(1.-smoothstep(.5,1.3,length(fwidth(vP*78.))*.6));outgoingLight+=vec3(.7,.8,1.)*tw*1.6;}
       #include <opaque_fragment>`);
   };
   const M = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v3 = new T.Vector3(), sc = new T.Vector3();
@@ -215,7 +215,7 @@ function start(canvas, opts) {
       vec2 lu=vP.xz/${(2 * LM).toFixed(2)}+.5;vec2 lm=vec2(0.);if(lu.x>0.&&lu.y>0.&&lu.x<1.&&lu.y<1.)lm=texture2D(uLight,lu).rg;
       diffuseColor.rgb*=1.-.62*lm.g;diffuseColor.rgb*=1.-.22*lane;
       float near=exp(-length(vViewPosition)*.09);
-      float tw=pow(h21(floor(vP.xz*95.)),46.)*near*(.6+.4*sin(uT*2.+h21(floor(vP.xz*95.)+3.)*40.));
+      float tw=pow(h21(floor(vP.xz*95.)),46.)*near*(.6+.4*sin(uT*2.+h21(floor(vP.xz*95.)+3.)*40.));vec2 fw=fwidth(vP.xz*95.);tw*=(1.-smoothstep(.5,1.3,fw.x))*(1.-smoothstep(2.5,6.,fw.y));
       float rough=.8+.4*fbm(vP.xz*3.3);
       totalEmissiveRadiance+=vec3(.9,.92,1.)*warm(lm.r*rough)*.8*(1.-.4*lm.g)+warm(lm.r)*tw*7.+vec3(.6,.75,1.)*tw*.5;`);
   };
@@ -295,14 +295,17 @@ function start(canvas, opts) {
       c=mix(c,vec3(.010,.013,.03),dim);c=pow(max(c,0.),vec3(1./2.2));
       c+=(h21(gl_FragCoord.xy+fract(t)*61.)-.5)*.028;gl_FragColor=vec4(c,1.);}`);
 
+  const mMix = fs('uniform sampler2D a,b;uniform float k;void main(){gl_FragColor=vec4(mix(texture2D(a,vUv).rgb,texture2D(b,vUv).rgb,k),1.);}', { a: L.a, b: L.b, k: L.k });
+  let fresh, trail = [], ti = 0, streak = 0, wasBlur = false;
   let W = 1, H = 1, quality = 1, vw = 0, vh = 0;
   function size() {
     vw = canvas.clientWidth || innerWidth; vh = canvas.clientHeight || innerHeight;
     let d = Math.min(window.devicePixelRatio || 1, 2) * quality; d = Math.min(d, Math.sqrt(2.6e6 / (vw * vh))); if (opts.dpr) d = opts.dpr;
     W = Math.max(2, Math.round(vw * d)); H = Math.max(2, Math.round(vh * d)); gl.setSize(W, H, false);
-    [rt, half, half2, ...mips].forEach(r => { if (r) { r.depthTexture && r.depthTexture.dispose(); r.dispose(); } });
+    [rt, half, half2, fresh, ...trail, ...mips].forEach(r => { if (r) { r.depthTexture && r.depthTexture.dispose(); r.dispose(); } });
     const o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false };
     rt = new T.WebGLRenderTarget(W, H, { ...o, depthBuffer: true, samples: opts.samples ?? (d > 1.6 ? 2 : 4) }); rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType);
+    const flat8 = { depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter }; fresh = new T.WebGLRenderTarget(W, H, flat8); trail = [0, 1].map(() => new T.WebGLRenderTarget(W, H, flat8)); wasBlur = false;
     const hw = W >> 1 || 1, hh = H >> 1 || 1; half = new T.WebGLRenderTarget(hw, hh, o); half2 = new T.WebGLRenderTarget(hw, hh, o); mips = [];
     for (let i = 0, a = hw, b = hh; i < 6 && b > 6 && a > 6; i++) { mips.push(new T.WebGLRenderTarget(a, b, o)); a >>= 1; b >>= 1; }
     px.value = H; tall = vw / vh < .85; shotKeys = keys();
@@ -323,7 +326,7 @@ function start(canvas, opts) {
       far: K([0, .5, 2], -.25, .3, 36, 34, .02, .011, tall ? 0 : .1, tall ? .1 : 0),
     };
   }
-  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, mixK = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
+  const ease = x => .5 - .5 * Math.cos(Math.PI * Math.max(0, x)), mixK = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
   let cur = null, tween = null, shot = 'ask', path = null, pathP = 0, now = 0, dim = 0, dimTo = 0;
   function goal() {
     if (path) { const n = path.length - 1, p = Math.max(0, Math.min(n, pathP)), i = Math.min(n - 1, Math.floor(p)), f = p - i; return n < 1 ? shotKeys[path[0]].v : mixK(shotKeys[path[i]].v, shotKeys[path[i + 1]].v, f * f * (3 - 2 * f)); }
@@ -332,7 +335,9 @@ function start(canvas, opts) {
   function moveCam(dt) {
     const g = goal();
     if (!cur) cur = g.slice();
-    if (tween) { tween.t += dt; const k = Math.min(1, tween.t / tween.d); cur = mixK(tween.from, g, ease(k)); if (k >= 1) tween = null; }
+    streak = 0;
+    if (tween) { tween.t += dt; const k = Math.min(1, tween.t / tween.d); if (tween.d > 3 && k > 0) streak = Math.exp(-dt / .07) * Math.min(1, 1.6 * Math.sin(Math.PI * k));   // motion blur on long moves, so the rows of windows glide instead of strobing
+      cur = mixK(tween.from, g, ease(k)); if (k >= 1) tween = null; }
     else cur = mixK(cur, g, calm ? 1 : 1 - Math.exp(-dt * 4.5));
     const [tx, ty, tz, yaw, pitch, ld, fov, ap, fog, ox, oy, foc, ex] = cur, d = Math.exp(ld), sway = calm ? 0 : 1;
     const y = yaw + sway * .022 * Math.sin(now * .23), p = pitch + sway * .006 * Math.sin(now * .31);
@@ -340,7 +345,7 @@ function start(canvas, opts) {
     cam.up.set(0, 1, 0); cam.lookAt(tx, ty, tz); cam.fov = fov; cam.aspect = vw / vh; cam.near = Math.max(.2, d * .03); cam.far = 420; cam.updateProjectionMatrix();
     cam.projectionMatrix.elements[8] = -ox; cam.projectionMatrix.elements[9] = -oy; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     scene.fog.density = fog; L.foc.value = d * foc; L.ap.value = ap * .16; L.nf.value.set(cam.near, cam.far); L.exp.value = ex;
-    flakeMat.uniforms.c.value.copy(cam.position).addScaledVector(v3.set(tx, ty, tz).sub(cam.position).normalize(), Math.min(d * .8, 30)); flakeMat.uniforms.B.value = Math.min(14 + Math.max(0, d - 14) * .9, 60);
+    flakeMat.uniforms.c.value.copy(cam.position).addScaledVector(v3.set(tx, ty, tz).sub(cam.position).normalize(), 6);
     const high = Math.max(0, Math.min(1, (d - 14) / 25)); moon.intensity = 1.5 - 1.08 * high; sky.intensity = .85 - .5 * high;
   }
 
@@ -353,13 +358,13 @@ function start(canvas, opts) {
       const i = c.i; let l = lit[i];
       if (when[i] >= 0) {
         when[i] -= dt; any = true;
-        if (when[i] < 0) { want[i] = 0; flick[i] = calm ? 0 : .55; when[i] = -1; }
+        if (when[i] < 0) { want[i] = 0; fade[i] = calm ? 0 : .001; when[i] = -1; }
       }
-      if (flick[i] > 0) { flick[i] -= dt; l = flick[i] > 0 ? (Math.sin(now * 61 + c.r * 90) > .1 ? .95 : .12) : 0; any = true; }
+      if (fade[i] > 0) { fade[i] += dt / 1.1; const k = Math.min(1, fade[i]); l = 1 - k * k * (3 - 2 * k); if (k === 1) fade[i] = 0; any = true; }   // one smooth dim, never a flicker
       else if (Math.abs(want[i] - l) > .003) { l += (want[i] - l) * Math.min(1, dt * 6); any = true; } else l = want[i];
       lit[i] = l;
       let out = l;
-      if (wave >= 0) { const d = Math.hypot(c.x - HERO.x, c.z - HERO.z - 1) * .17, u = wave - d; if (u > 0 && u < .9) out *= 1 + .75 * Math.exp(-u * 4) * Math.abs(Math.cos(u * 14)); }
+      if (wave >= 0) { const d = Math.hypot(c.x - HERO.x, c.z - HERO.z - 1) * .17, u = wave - d; if (u > 0 && u < .9) out *= 1 + .5 * Math.sin(u / .9 * Math.PI) ** 2; }
       gd[c.gi] = Math.min(255, out * 127.5);
     }
     if (any) { gridTex.needsUpdate = true; pass(bake, light); }
@@ -375,34 +380,38 @@ function start(canvas, opts) {
     gl.autoClear = false;
     for (let i = mips.length - 1; i > 0; i--) { L.a.value = mips[i].texture; L.tx.value.set(1 / mips[i].width, 1 / mips[i].height); pass(mUp, mips[i - 1]); }
     gl.autoClear = true;
-    L.a.value = rt.texture; L.b.value = half2.texture; L.m.value = mips[0].texture; pass(mOut, null);
+    L.a.value = rt.texture; L.b.value = half2.texture; L.m.value = mips[0].texture; L.k.value = 1;
+    if (streak < .02) { wasBlur = false; pass(mOut, null); return; }
+    pass(mOut, fresh); L.a.value = fresh.texture; L.b.value = trail[ti].texture; L.k.value = wasBlur ? streak : 0; pass(mMix, trail[1 - ti]); ti = 1 - ti; wasBlur = true;
+    L.a.value = L.b.value = trail[ti].texture; L.k.value = 0; pass(mMix, null); L.k.value = 1;
   }
-  let last = 0, slow = 0, count = 0, dead_ = false;
+  let idle = false, stale = false, last = 0, slow = 0, count = 0, dead_ = false;
   function frame(dt) { now += dt; U.uT.value = calm ? 3 : now; dim += (dimTo - dim) * (calm ? 1 : Math.min(1, dt * 4)); moveCam(dt); lights(dt); draw(); }
   function loop(ts) {
-    if (dead_) return; requestAnimationFrame(loop); if (document.hidden) { last = 0; return; }
-    const raw = last ? (ts - last) / 1000 : .016; last = ts; frame(Math.min(raw, .12));
-    if (raw < .3 && ++count > 20) { slow += raw; if (count === 65) { if (slow / 45 > .026 && quality > .45) { quality *= .78; size(); } slow = 0; count = 21; } }
+    if (dead_) return; requestAnimationFrame(loop); if (document.hidden || idle) { last = 0; return; }
+    const raw = last ? (ts - last) / 1000 : .016; last = ts; if (stale) { stale = false; size(); } frame(Math.min(raw, .12));
+    if (raw < .3 && ++count > 20) { slow += raw; if (count === 65) { if (slow / 45 > .026 && quality > .45) { if (tween || when.some(t => t >= 0) || fade.some(t => t > 0)) { slow = 0; count = 21; return; } quality *= .78; stale = true; } slow = 0; count = 21; } }
   }
 
   size(); gl.shadowMap.needsUpdate = true; frame(.001);
-  addEventListener('resize', () => { size(); if (opts.manual) frame(.001); });
+  addEventListener('resize', () => { if (canvas.clientWidth === vw && canvas.clientHeight === vh) return; if (opts.manual) { size(); frame(.001); } else stale = true; });
   canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); dead_ = true; opts.lost && opts.lost(); });
   if (!opts.manual) requestAnimationFrame(loop);
 
   return {
     houses: cells.length, dead: cells.filter(c => c.dead).length, frame,
     shot(name, seconds) { path = null; shot = name; if (cur && seconds && !calm) tween = { from: cur.slice(), t: 0, d: seconds }; else { tween = null; cur = null; } },
-    path(list, p, seconds) { if (seconds && !calm && cur) tween = { from: cur.slice(), t: 0, d: seconds }; path = list; pathP = p; },
+    path(list, p, seconds, wait = 0) { if (seconds && !calm && cur) tween = { from: cur.slice(), t: -wait, d: seconds }; path = list; pathP = p; },
     at(p) { pathP = p; },
     dim(v) { dimTo = v; },
+    pause(v) { idle = v; },
     knock() { wave = 0; },
     out(first, over) {                                  // the red house first, then the other 37, faster and faster
       const rest = cells.filter(c => c.dead && !c.hero).sort((a, b) => (a.r * 91 % 1) - (b.r * 91 % 1));
       if (calm || over === 0) { cells.forEach(c => { if (c.dead) { want[c.i] = lit[c.i] = 0; when[c.i] = -1; } }); dirty = true; return; }
       when[cells.find(c => c.hero).i] = .35; rest.forEach((c, i) => { when[c.i] = first + over * Math.pow((i + 1) / rest.length, .62); });
     },
-    relight() { want.fill(1); when.fill(-1); flick.fill(0); dirty = true; },
+    relight() { want.fill(1); when.fill(-1); fade.fill(0); dirty = true; },
     darkNow: () => cells.filter(c => lit[c.i] < .05).length
   };
 }
