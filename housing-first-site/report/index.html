@@ -29,6 +29,7 @@ h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1.05;text
 
 /* the village behind the page, seen through the three windows */
 #sky{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1;background:var(--ground) center/cover}
+#sky.tall{background-image:linear-gradient(#070a1c 26%,rgba(7,10,28,0) 42%,rgba(7,10,28,0) 82%,#070a1c 91%),url(over-dark.jpg)!important;background-size:auto,122vw auto;background-position:center,center 78%;background-repeat:no-repeat}
 #sky canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .6s}#sky canvas.on{opacity:1}
 main>section,footer,.night{background:var(--ground)}
 main>.win{position:relative;background:linear-gradient(rgba(var(--night),0) calc(100% - 180px),rgb(var(--night)));min-height:100svh;display:flex;align-items:center;padding:96px var(--x) 120px}
@@ -118,6 +119,7 @@ details.data summary{font-size:15px;font-weight:600;color:var(--ink-2);cursor:po
 .tbl th{text-align:left;font-weight:600;color:var(--ink-3);border-bottom:1px solid var(--rule-2);padding:8px 12px 8px 0}
 .tbl td{padding:8px 12px 8px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);font-variant-numeric:tabular-nums}.tbl td:first-child{color:var(--ink)}
 .picto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+.picto svg{display:block;width:100%;height:auto}
 @media(max-width:620px){.picto{grid-template-columns:minmax(0,1fr)}}
 .picto h4{font-size:22px;margin-bottom:16px}.picto h4 i{display:none}
 .picto .pv{font-weight:800;font-size:76px;line-height:1;margin-top:20px;letter-spacing:-.05em}.picto .pd{font-size:16px;color:var(--ink-2);margin-top:6px}
@@ -1875,7 +1877,7 @@ window.TIMELINES["full"] = {"cut": "full", "duration": 185.995, "intro": 1.8, "e
     led.classList.add('wait'); town.relight(); later(function () { town.out(.9, 2.3); }, 500); later(function () { led.classList.remove('wait'); }, 3900);
   }
   function enter(w) {
-    on = w; var k = w.dataset.win; sky.style.backgroundImage = 'url(' + still[k] + ')';
+    on = w; var k = w.dataset.win; sky.style.backgroundImage = 'url(' + still[k] + ')'; sky.classList.toggle('tall', k === 'over' && innerWidth / innerHeight < .85);
     if (k !== 'over') { timers.forEach(clearTimeout); timers = []; }
     if (!town) return;
     town.pause(false); town.shot(k === 'near' && innerWidth / innerHeight < .85 ? 'ask' : k, 0);
